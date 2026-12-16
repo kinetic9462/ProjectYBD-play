@@ -1,10 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>ProjectYBD</title>
+		<title>ProjectYBD : 이름 체험판</title>
+		<meta name="description" content="무명 용병이 전투에서 실제로 겪은 일로 이름과 칭호를 얻는 로그라이크 용병단 전술 RPG. 브라우저에서 전투 세 번으로 이름·접두사·접미사 획득을 체험합니다.">
+		<meta property="og:type" content="website">
+		<meta property="og:title" content="ProjectYBD : 이름 체험판">
+		<meta property="og:description" content="무명 용병이 전투에서 실제로 겪은 일로 이름과 칭호를 얻는 로그라이크 용병단 전술 RPG. 전투 세 번으로 이름·접두사·접미사 획득을 체험합니다.">
 		<style>
+:root {
+	--footer-h: 36px;
+	--bg: #17120d;
+	--wood-900: #22180f;
+	--wood-500: #5a4030;
+	--text: #f0e6d0;
+	--text-muted: #a89880;
+	--gold: #d8a840;
+	--gold-light: #f4d27a;
+	--font: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif;
+}
+
 html, body, #canvas {
 	margin: 0;
 	padding: 0;
@@ -12,10 +28,11 @@ html, body, #canvas {
 }
 
 body {
-	color: white;
-	background-color: black;
+	color: var(--text);
+	background-color: var(--bg);
 	overflow: hidden;
 	touch-action: none;
+	font-family: var(--font);
 }
 
 #canvas {
@@ -26,68 +43,137 @@ body {
 	outline: none;
 }
 
-#status, #status-splash, #status-progress {
+/* 하단 안내 띠 : 캔버스 아래에 자리를 따로 둔다 (게임 화면을 가리지 않음) */
+#demo-footer {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: var(--footer-h);
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 0 14px;
+	background: var(--wood-900);
+	border-top: 1px solid var(--wood-500);
+	font-size: 13px;
+	line-height: 1;
+	white-space: nowrap;
+	user-select: none;
+	z-index: 2;
+}
+
+.demo-badge {
+	flex: none;
+	padding: 4px 9px;
+	border: 1px solid var(--gold);
+	color: var(--gold-light);
+	font-weight: 700;
+}
+
+#demo-notice {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: var(--text);
+}
+
+#demo-progress {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--text-muted);
+}
+
+#demo-progress[hidden] {
+	display: none;
+}
+
+.dp-step {
+	padding: 4px 8px;
+	border: 1px solid var(--wood-500);
+	color: var(--text-muted);
+}
+
+.dp-step.on {
+	border-color: var(--gold);
+	background: #3a2a1c;
+	color: var(--gold-light);
+}
+
+#dp-done {
+	color: var(--gold-light);
+}
+
+@media (max-width: 760px) {
+	.dp-label, #dp-done {
+		display: none;
+	}
+}
+
+/* 불러오는 화면 */
+#status {
 	position: absolute;
 	left: 0;
 	right: 0;
-}
-
-#status, #status-splash {
 	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #242424;
+	bottom: var(--footer-h);
+	background-color: var(--bg);
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
+	gap: 14px;
 	visibility: hidden;
+	z-index: 1;
 }
 
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
+#status-title {
+	font-size: 40px;
+	font-weight: 700;
+	letter-spacing: 1px;
+	color: var(--gold-light);
 }
 
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
+#status-sub {
+	font-size: 15px;
+	color: var(--text-muted);
 }
 
 #status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
+	display: none;
+	width: min(420px, 70%);
+	height: 10px;
+	appearance: none;
+	-webkit-appearance: none;
+	border: 1px solid var(--wood-500);
+	background: var(--wood-900);
+}
+
+#status-progress::-webkit-progress-bar {
+	background: var(--wood-900);
+}
+
+#status-progress::-webkit-progress-value {
+	background: var(--gold);
+}
+
+#status-progress::-moz-progress-bar {
+	background: var(--gold);
 }
 
 #status-notice {
+	display: none;
 	background-color: #5b3943;
-	border-radius: 0.5rem;
 	border: 1px solid #9b3943;
 	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
+	line-height: 1.4;
 	margin: 0 2rem;
-	overflow: hidden;
 	padding: 1rem;
 	text-align: center;
-	z-index: 1;
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
@@ -96,22 +182,70 @@ body {
 	</head>
 	<body>
 		<canvas id="canvas">
-			Your browser does not support the canvas tag.
+			이 브라우저는 canvas를 지원하지 않습니다.
 		</canvas>
 
 		<noscript>
-			Your browser does not support JavaScript.
+			이 페이지는 JavaScript가 필요합니다.
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<div id="status-title">ProjectYBD</div>
+			<div id="status-sub">이름 체험판을 불러오는 중입니다</div>
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
 
+		<div id="demo-footer">
+			<span class="demo-badge">이름 체험판</span>
+			<span id="demo-notice">이름 획득 시스템의 체험을 위한 빌드로, 일부 설정이 사전에 적용되어 있습니다.</span>
+			<span id="demo-progress" hidden>
+				<span class="dp-label">체험 진행</span>
+				<span class="dp-step" id="dp-name">이름</span>
+				<span class="dp-step" id="dp-prefix">접두사</span>
+				<span class="dp-step" id="dp-suffix">접미사</span>
+				<span id="dp-done" hidden>완료 · 계속 플레이할 수 있습니다</span>
+			</span>
+		</div>
+
+		<script>
+// 캔버스 크기는 이 페이지가 정한다 (export 프리셋 canvas_resize_policy = None). 엔진은 매 프레임 캔버스 크기를 읽어 따라간다
+(function () {
+	const canvas = document.getElementById('canvas');
+	const footer = document.getElementById('demo-footer');
+	function fitCanvas() {
+		const dpr = window.devicePixelRatio || 1;
+		const w = window.innerWidth;
+		const h = Math.max(120, window.innerHeight - footer.offsetHeight);
+		canvas.style.width = `${w}px`;
+		canvas.style.height = `${h}px`;
+		canvas.width = Math.floor(w * dpr);
+		canvas.height = Math.floor(h * dpr);
+	}
+	window.addEventListener('resize', fitCanvas);
+	fitCanvas();
+}());
+
+// 게임이 부른다 (game/demo_progress.gd) : 각 단계 1 = 얻음, 0 = 아직, -1 = 런 밖(숨김)
+window.ybdDemoProgress = function (named, prefix, suffix) {
+	const box = document.getElementById('demo-progress');
+	if (named < 0) {
+		box.hidden = true;
+		return;
+	}
+	box.hidden = false;
+	const steps = [['dp-name', named, '이름'], ['dp-prefix', prefix, '접두사'], ['dp-suffix', suffix, '접미사']];
+	steps.forEach(([id, on, label]) => {
+		const el = document.getElementById(id);
+		el.classList.toggle('on', on > 0);
+		el.textContent = `${on > 0 ? '●' : '○'} ${label}`;
+	});
+	document.getElementById('dp-done').hidden = !(named > 0 && prefix > 0 && suffix > 0);
+};
+		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5214504,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5227284,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -156,7 +290,7 @@ const engine = new Engine(GODOT_CONFIG);
 		} else if (typeof err === 'string') {
 			setStatusNotice(err);
 		} else {
-			setStatusNotice('An unknown error occurred.');
+			setStatusNotice('알 수 없는 오류가 났습니다.');
 		}
 		setStatusMode('notice');
 		initializing = false;
@@ -167,36 +301,8 @@ const engine = new Engine(GODOT_CONFIG);
 	});
 
 	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
+		const missingMsg = '이 브라우저에는 게임 실행에 필요한 기능이 없습니다. 최신 Chrome·Edge·Firefox·Safari에서 열어 주세요.\n';
+		displayFailureNotice(missingMsg + missing.join('\n'));
 	} else {
 		setStatusMode('progress');
 		engine.startGame({
